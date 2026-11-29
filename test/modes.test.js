@@ -47,6 +47,22 @@ describe( '/ns', () => {
 		expect( actions.items.map( ( i ) => i.id ) ).toEqual( [ 'fulltext', 'go', 'edit' ] );
 	} );
 
+	it( 'uses a UserProfileV2 picture for root user pages, not subpages', async () => {
+		mockFetch( {
+			'meta=siteinfo': siteinfo,
+			'list=prefixsearch': { query: { prefixsearch: [
+				{ title: 'User:Alice' }, { title: 'User:Alice/Sandbox' }
+			] } },
+			'user_name=Alice': { query: [ {
+				'profile-avatar': '/images/upv2avatars/x_1.png?r=5'
+			} ] }
+		} );
+		const sub = nsMode.getResults( 'user' )[ 0 ].items[ 0 ].mode;
+		const [ group ] = await sub.getResults( 'ali', context, signal() );
+		expect( group.items[ 0 ].thumbnail ).toEqual( { url: '/images/upv2avatars/x_1.png?r=5' } );
+		expect( group.items[ 1 ].thumbnail ).toBeUndefined();
+	} );
+
 	it( 'lists special pages from siteinfo, matching any alias', async () => {
 		mockFetch( { 'meta=siteinfo': siteinfo } );
 		const sub = nsMode.getResults( 'spec' )[ 0 ].items[ 0 ].mode;

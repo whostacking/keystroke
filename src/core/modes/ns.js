@@ -1,5 +1,6 @@
 import { apiGet } from '../services/api.js';
-import { pageItem } from '../items.js';
+import { pageItem, isUserRoot } from '../items.js';
+import { getProfiles, profileAvatar } from '../services/userProfiles.js';
 import icons from '../icons.js';
 import { msg, matches } from '../text.js';
 import { exactFirst, queryActions, userCanEdit } from '../results.js';
@@ -33,15 +34,39 @@ function namespaceSearch( ns, name ) {
 					.map( ( p ) => pageItem( p.title ) ).filter( Boolean ) );
 			// Go to or create the typed title, as outside the namespace
 			const t = q && mw.Title.makeTitle( ns, q );
-			return Promise.all( [ pages, userCanEdit() ] ).then( ( [ items, canEdit ] ) => [ {
-				id: 'pages',
-				label: msg( 'tacp-group-pages' ),
-				items: t ? exactFirst( items, t.getPrefixedText() ) : items
-			}, {
-				id: 'query',
-				label: msg( 'tacp-group-query' ),
-				items: t ? queryActions( t.getPrefixedText(), canEdit, '', items.length > 0 ) : []
-			} ] );
+			return Promise.all( [ pages, userCanEdit() ] ).then( ( [ items, canEdit ] ) => {
+				// Root user pages can use their UserProfileV2 picture in place
+				// of the icon; subpages are ordinary pages and stay untouched.
+				const isRoot = ( item ) => item && isUserRoot( mw.Title.newFromText( item.title ) );
+				const rootUsers = items.filter( isRoot );
+				const names = rootUsers.map( ( item ) => (
+					mw.Title.newFromText( item.title ).getMainText()
+				) );
+				const pending = rootUsers.length ?
+					getProfiles( names, signal ) : Promise.resolve( [] );
+				return pending.then( ( profiles ) => {
+					const avatars = new Map();
+					rootUsers.forEach( ( item, i ) => {
+						const avatar = profileAvatar( profiles[ i ] );
+						if ( avatar ) {
+							avatars.set( item.title, avatar );
+						}
+					} );
+					const results = items.map( ( item ) => {
+						const url = avatars.get( item.title );
+						return url ? Object.assign( {}, item, { thumbnail: { url } } ) : item;
+					} );
+					return [ {
+						id: 'pages',
+						label: msg( 'tacp-group-pages' ),
+						items: t ? exactFirst( results, t.getPrefixedText() ) : results
+					}, {
+						id: 'query',
+						label: msg( 'tacp-group-query' ),
+						items: t ? queryActions( t.getPrefixedText(), canEdit, '', results.length > 0 ) : []
+					} ];
+				} );
+			} );
 		}
 	};
 }

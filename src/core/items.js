@@ -49,6 +49,17 @@ export function thumbWidth() {
 }
 
 /**
+ * A root page in the User namespace (User:Foo, not User:Foo/Bar).
+ *
+ * @param {mw.Title} t
+ * @return {boolean}
+ */
+export function isUserRoot( t ) {
+	return !!t && t.getNamespaceId() === ( mw.config.get( 'wgNamespaceIds' ) || {} ).user &&
+		!t.getMainText().includes( '/' );
+}
+
+/**
  * Result item for a wiki page, with the standard secondary actions.
  *
  * @param {string|mw.Title} title
@@ -75,7 +86,7 @@ export function pageItem( title, extra ) {
 	// Direct "Category:" / "User:" searches should look like their dedicated
 	// modes: a tag for categories, an avatar for a user's root page.
 	const isCategory = ns === ids.category;
-	const isUserRoot = ns === ids.user && !t.getMainText().includes( '/' );
+	const userRoot = isUserRoot( t );
 	const actions = ns < 0 ? [] : [
 		{ id: 'edit', label: msg( 'tacp-action-edit' ), icon: icons.edit, url: t.getUrl( { action: 'edit' } ) },
 		{ id: 'history', label: msg( 'tacp-action-history' ), icon: icons.history, url: t.getUrl( { action: 'history' } ) }
@@ -90,7 +101,7 @@ export function pageItem( title, extra ) {
 		icon: isAudio ? icons.volumeUp :
 			isFile ? icons.image :
 				isCategory ? icons.tag :
-					isUserRoot ? icons.user :
+					userRoot ? icons.user :
 						ns < 0 ? icons.specialPages : icons.article,
 		actions
 	}, extra );
