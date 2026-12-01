@@ -115,7 +115,7 @@ test( 'preferences description is deployed in Vietnamese', async () => {
 		} ) );
 		return ( await res.json() ).parse.text;
 	};
-	assert.match( await describe( 'vi' ), /Bảng lệnh TACP/ );
+	assert.match( await describe( 'vi' ), /Bảng lệnh Keystroke/ );
 } );
 
 test( '/ opens, Escape closes', async () => {

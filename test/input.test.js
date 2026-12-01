@@ -19,8 +19,8 @@ describe( 'parseTrigger', () => {
 			{ id: 'tacp-section', trigger: '/section' }, { id: 'tacp-lang', trigger: '/lang' },
 			{ id: 'tacp-action', trigger: '/action' }, { id: 'tacp-category', trigger: '/category' }
 		);
-		// # searches categories, @ searches users and > opens actions / Special pages
-		expect( parseTrigger( '#fish', withAliases ) ).toEqual( { mode: withAliases[ 5 ], rest: 'fish' } );
+		// # searches sections, @ searches users and > opens actions / Special pages
+		expect( parseTrigger( '#fish', withAliases ) ).toEqual( { mode: withAliases[ 2 ], rest: 'fish' } );
 		expect( parseTrigger( '@ali', withAliases ) ).toEqual( { mode: withAliases[ 0 ], rest: 'ali' } );
 		expect( parseTrigger( '>special', withAliases ) ).toEqual( { mode: withAliases[ 4 ], rest: 'special' } );
 		expect( parseTrigger( '/category ', withAliases ) ).toEqual( { mode: withAliases[ 5 ], rest: '' } );

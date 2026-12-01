@@ -38,7 +38,7 @@ function viaRest( query, signal ) {
 				redirectFrom: page.matched_title || '',
 				redirectSection: anchor
 			} );
-			} ) );
+		} ) );
 }
 
 function viaOpensearch( query, signal ) {
