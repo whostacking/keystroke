@@ -14,9 +14,10 @@
 	max-height: 70vh;
 	margin-top: 12vh;
 	opacity: 1;
+	transform: translateY( 0 );
 	transition:
-		margin-top 0.4s cubic-bezier( 0, 0.55, 0.45, 1 ),
-		opacity 0.4s ease;
+		opacity 180ms ease-out,
+		transform 360ms cubic-bezier( 0.22, 1, 0.36, 1 );
 
 	.cdx-dialog__header,
 	.cdx-dialog__footer {
@@ -39,8 +40,8 @@
 
 @starting-style {
 	.tacp-palette.cdx-dialog {
-		margin-top: 0;
 		opacity: 0;
+		transform: translateY( -1rem );
 	}
 }
 
@@ -547,6 +548,10 @@
 }
 
 @media ( prefers-reduced-motion: reduce ) {
+	.tacp-palette.cdx-dialog {
+		transition: none;
+	}
+
 	// Progressive enhancement: older Safari may still animate the fade
 	/* stylelint-disable-next-line plugin/no-unsupported-browser-features */
 	.cdx-dialog-fade-leave-active:has( > .tacp-palette ) {
