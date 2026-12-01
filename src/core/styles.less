@@ -13,11 +13,10 @@
 	max-width: 40rem;
 	max-height: 70vh;
 	margin-top: 12vh;
-	transition: 0.4s margin-top cubic-bezier( 0, 0.55, 0.45, 1 );
-
-	@starting-style {
-		margin-top: 0;
-	}
+	opacity: 1;
+	transition:
+		margin-top 0.4s cubic-bezier( 0, 0.55, 0.45, 1 ),
+		opacity 0.4s ease;
 
 	.cdx-dialog__header,
 	.cdx-dialog__footer {
@@ -35,6 +34,13 @@
 			background: transparent;
 			width: 8px;
 		}
+	}
+}
+
+@starting-style {
+	.tacp-palette.cdx-dialog {
+		margin-top: 0;
+		opacity: 0;
 	}
 }
 
