@@ -25,6 +25,7 @@
 		"eslint-config-wikimedia": "0.32.6",
 		"jsdom": "26.1.0",
 		"less": "4.2.2",
+		"playwright": "^1.65.1",
 		"postcss-less": "6.0.0",
 		"stylelint": "16.26.1",
 		"stylelint-config-wikimedia": "0.19.4",
