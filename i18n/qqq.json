@@ -34,6 +34,7 @@
 	"tacp-query-fulltext": "Result item that opens Special:Search with the query.\n\nParameters:\n* $1 - search query",
 	"tacp-query-edit": "Result item that opens the editor for the typed title.\n\nParameters:\n* $1 - page title",
 	"tacp-redirected-from": "Shown under a search result reached through a redirect.\n\nParameters:\n* $1 - title of the redirect",
+	"tacp-result-section": "Subtitle under a search result that opens a section of the page, as a redirect to \"[[Page#Section]]\" does. The arrow points from the page to its section.\n\nParameters:\n* $1 - name of the section",
 	"tacp-action-edit": "Label of a secondary action button on a result item.",
 	"tacp-action-history": "Label of a secondary action button on a result item.",
 	"tacp-action-contribs": "Label of a secondary action button on a result item.",

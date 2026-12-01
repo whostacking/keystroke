@@ -32,6 +32,7 @@
 	"tacp-query-fulltext": "Search full text for \"$1\"",
 	"tacp-query-edit": "Create or edit \"$1\"",
 	"tacp-redirected-from": "Redirected from $1",
+	"tacp-result-section": "↳ $1",
 	"tacp-action-edit": "Edit",
 	"tacp-action-history": "History",
 	"tacp-action-contribs": "Contributions",

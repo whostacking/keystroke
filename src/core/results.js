@@ -128,6 +128,7 @@ export function normalizeGroups( groups, prefix ) {
 				badge: str( it.badge ),
 				namespace: str( it.namespace ),
 				redirectFrom: str( it.redirectFrom ),
+				redirectSection: str( it.redirectSection ),
 				title: str( it.title ),
 				icon: resolveIcon( it.icon ),
 				iconUrl: safeUrl( it.iconUrl ),
@@ -175,12 +176,26 @@ export function exactFirst( items, query ) {
 }
 
 /**
+ * A page title plus a section fragment, or the title itself when there is no
+ * section. mw.Title keeps the fragment out of getPrefixedText() but puts it in
+ * getUrl(), which is what a section redirect needs.
+ *
+ * @param {string} title
+ * @param {string} section
+ * @return {mw.Title|string}
+ */
+function sectionTitle( title, section ) {
+	return section ? mw.Title.newFromText( title + '#' + section ) || title : title;
+}
+
+/**
  * Fold a case-insensitive redirect into the title results. Without this, a
  * redirect whose title differs in capitalisation from what was typed is
- * missing from the list, not merely lower down it.
+ * missing from the list, not merely lower down it. A redirect to a section
+ * also carries the target's URL fragment, so the result jumps to that section.
  *
  * @param {Object[]} items
- * @param {{from: string, to: string}|null} redirect
+ * @param {{from: string, to: string, fragment: string}|null} redirect
  * @return {Object[]}
  */
 function withRedirect( items, redirect ) {
@@ -195,10 +210,30 @@ function withRedirect( items, redirect ) {
 	};
 	const i = items.findIndex( ( it ) => same( it.title ) );
 	if ( i >= 0 ) {
-		return items.map( ( it, n ) => ( n === i && !it.redirectFrom ?
-			Object.assign( {}, it, { redirectFrom: redirect.from } ) : it ) );
+		return items.map( ( it, n ) => {
+			if ( n !== i ) {
+				return it;
+			}
+			// The search provider may already know the section (REST anchor);
+			// keep that rather than overwriting it with the action API's value.
+			const section = it.redirectSection || redirect.fragment || '';
+			const tagged = Object.assign( {}, it, {
+				redirectFrom: it.redirectFrom || redirect.from,
+				redirectSection: section
+			} );
+			if ( section ) {
+				const t = sectionTitle( it.title, section );
+				if ( typeof t !== 'string' ) {
+					tagged.url = t.getUrl();
+				}
+			}
+			return tagged;
+		} );
 	}
-	const found = pageItem( redirect.to, { redirectFrom: redirect.from } );
+	const found = pageItem( sectionTitle( redirect.to, redirect.fragment ), {
+		redirectFrom: redirect.from,
+		redirectSection: redirect.fragment || ''
+	} );
 	return found ? [ found ].concat( items ) : items;
 }
 

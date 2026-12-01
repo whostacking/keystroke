@@ -124,6 +124,32 @@ describe( 'search provider', () => {
 		expect( items[ 0 ].description ).toBe( 'A flimsy wooden spoon' );
 	} );
 
+	it( 'maps a REST section redirect to the target page and its anchor', async () => {
+		mockFetch( { '/rest.php/v1/search/title': { pages: [
+			{
+				title: 'Companions', description: null, thumbnail: null,
+				matched_title: 'Companion Hats', anchor: 'Companion Hats'
+			}
+		] } } );
+		const items = await searchTitles( 'companion hats', new AbortController().signal );
+		expect( items[ 0 ] ).toMatchObject( {
+			label: 'Companions', title: 'Companions',
+			redirectFrom: 'Companion Hats', redirectSection: 'Companion Hats',
+			url: '/wiki/Companions#Companion_Hats'
+		} );
+	} );
+
+	it( 'keeps a plain page hit without a section', async () => {
+		mockFetch( { '/rest.php/v1/search/title': { pages: [
+			{ title: 'Companion Hats', description: null, thumbnail: null, matched_title: null, anchor: null }
+		] } } );
+		const items = await searchTitles( 'companion hats', new AbortController().signal );
+		expect( items[ 0 ] ).toMatchObject( {
+			label: 'Companion Hats', title: 'Companion Hats',
+			redirectFrom: '', redirectSection: '', url: '/wiki/Companion_Hats'
+		} );
+	} );
+
 	it( 'falls back to opensearch when rest.php fails', async () => {
 		mockFetch( {
 			'/rest.php/': new Error( '404' ),
@@ -324,6 +350,24 @@ describe( 'search box behaviour', () => {
 			( c ) => c[ 0 ].includes( 'list=allpages' ) )[ 0 ] );
 		expect( lookup ).toContain( 'apprefix=passive' );
 		expect( lookup ).toContain( 'apfilterredir=redirects' );
+	} );
+
+	it( 'jumps to the section of a redirect found through the action API', async () => {
+		mockFetch( {
+			'meta=siteinfo': siteinfo,
+			'action=opensearch': [ 'companion hats', [], [], [] ],
+			'list=search': { query: { search: [] } },
+			'list=allpages': { query: { allpages: [ { title: 'Companion Hats' } ] } },
+			'redirects=1': { query: { redirects: [
+				{ from: 'Companion Hats', to: 'Companions', tofragment: 'Companion Hats' }
+			] } }
+		} );
+		const groups = await getGroups( { query: 'companion hats', mode: null, context, registry: registry() }, signal() );
+		expect( groups[ 0 ].items[ 0 ] ).toMatchObject( {
+			title: 'Companions',
+			redirectFrom: 'Companion Hats', redirectSection: 'Companion Hats',
+			url: 'http://localhost:3000/wiki/Companions#Companion_Hats'
+		} );
 	} );
 
 	it( 'adds CirrusSearch full text and its suggestion while typing', async () => {

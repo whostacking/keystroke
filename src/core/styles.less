@@ -294,6 +294,15 @@
 		font-size: @font-size-small;
 	}
 
+	// Section a redirect (or a search match) jumps to, under the title
+	&__section {
+		overflow: hidden;
+		color: @color-progressive;
+		font-size: @font-size-small;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	// Redirect source shown beside the secondary actions, like a metadata
 	// chip. Written for TACP's tokens; not copied from Citizen (GPL-3.0).
 	// Always visible; the action buttons fade in over it on hover/focus,

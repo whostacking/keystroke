@@ -162,6 +162,7 @@ removing one counts as a breaking change, like an API member:
 | `.tacp-item`, `.tacp-item--active` | A result, and the highlighted one |
 | `.tacp-item__icon`, `.tacp-item__thumbnail` | Its 40px square icon or thumbnail |
 | `.tacp-item__label`, `.tacp-item__description` | Its title and the line under it |
+| `.tacp-item__section` | The section a result jumps to, under its title |
 | `.tacp-footer` | The key hints |
 | `.tacp-mobile-button` | The floating button on narrow screens |
 

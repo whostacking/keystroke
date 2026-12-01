@@ -7,20 +7,26 @@ const NS_NAMES = { 0: '', 1: 'Talk', 2: 'User', 3: 'User talk', 4: 'Project', 6:
 const ucfirst = ( s ) => s.charAt( 0 ).toUpperCase() + s.slice( 1 );
 
 class Title {
-	constructor( ns, main ) {
+	constructor( ns, main, fragment ) {
 		this.ns = ns;
 		this.main = main;
+		this.fragment = fragment || null;
 	}
 
-	static makeTitle( ns, main ) {
+	static makeTitle( ns, main, fragment ) {
 		main = String( main ).replace( /_/g, ' ' ).trim();
-		return !main || /[<>[\]{}|#]/.test( main ) ? null : new Title( ns, ucfirst( main ) );
+		return !main || /[<>[\]{}|#]/.test( main ) ? null : new Title( ns, ucfirst( main ), fragment );
 	}
 
 	static newFromText( text ) {
-		const m = /^([^:]+):(.*)$/.exec( String( text ).replace( /_/g, ' ' ) );
+		text = String( text ).replace( /_/g, ' ' );
+		const hash = text.indexOf( '#' );
+		const fragment = hash === -1 ? null : text.slice( hash + 1 );
+		const name = hash === -1 ? text : text.slice( 0, hash );
+		const m = /^([^:]+):(.*)$/.exec( name );
 		const ns = m && NS[ m[ 1 ].trim().toLowerCase() ];
-		return ns !== undefined && ns !== null ? Title.makeTitle( ns, m[ 2 ] ) : Title.makeTitle( 0, text );
+		return ns !== undefined && ns !== null ?
+			Title.makeTitle( ns, m[ 2 ], fragment ) : Title.makeTitle( 0, name, fragment );
 	}
 
 	getNamespaceId() {
@@ -35,8 +41,12 @@ class Title {
 		return ( this.ns ? NS_NAMES[ this.ns ] + ':' : '' ) + this.main;
 	}
 
+	getFragment() {
+		return this.fragment;
+	}
+
 	getUrl( params ) {
-		return global.mw.util.getUrl( this.getPrefixedText(), params );
+		return global.mw.util.getUrl( this.getPrefixedText() + ( this.fragment ? '#' + this.fragment : '' ), params );
 	}
 
 	getTalkPage() {
@@ -83,8 +93,14 @@ function createMw() {
 		notify: vi.fn(),
 		Title,
 		util: {
-			getUrl: ( title, params ) => '/wiki/' + encodeURIComponent( String( title ).replace( / /g, '_' ) ) +
-				( params ? '?' + new URLSearchParams( params ) : '' ),
+			getUrl: ( title, params ) => {
+				const hash = String( title ).indexOf( '#' );
+				const page = hash === -1 ? String( title ) : String( title ).slice( 0, hash );
+				const fragment = hash === -1 ? '' : String( title ).slice( hash + 1 );
+				return '/wiki/' + encodeURIComponent( page.replace( / /g, '_' ) ) +
+					( params ? '?' + new URLSearchParams( params ) : '' ) +
+					( fragment ? '#' + encodeURIComponent( fragment.replace( / /g, '_' ) ) : '' );
+			},
 			wikiScript: () => '/w/api.php'
 		},
 		storage: {

@@ -23,12 +23,22 @@ function removeSelectors() {
 
 function viaRest( query, signal ) {
 	return restGet( '/v1/search/title?limit=' + LIMIT + '&q=' + encodeURIComponent( query ), signal )
-		.then( ( data ) => data.pages.map( ( page ) => pageItem( page.title, {
-			description: page.description || '',
-			thumbnail: page.thumbnail && page.thumbnail.url ?
-				{ url: page.thumbnail.url, width: page.thumbnail.width } : null,
-			redirectFrom: page.matched_title || ''
-		} ) ) );
+		.then( ( data ) => data.pages.map( ( page ) => {
+				// A redirect to a section comes back with the target page in title
+				// and the section in anchor. Keep both: the label is the page, the
+				// URL jumps to the section, and the section gets its own subtitle.
+				// Only a redirect sets matched_title; a plain heading match on the
+				// page itself is not a redirect and keeps its own URL.
+				const anchor = page.matched_title ? ( page.anchor || '' ) : '';
+				const target = anchor ? mw.Title.newFromText( page.title + '#' + anchor ) : null;
+				return pageItem( target || page.title, {
+					description: page.description || '',
+					thumbnail: page.thumbnail && page.thumbnail.url ?
+						{ url: page.thumbnail.url, width: page.thumbnail.width } : null,
+					redirectFrom: page.matched_title || '',
+					redirectSection: anchor
+				} );
+			} ) );
 }
 
 function viaOpensearch( query, signal ) {

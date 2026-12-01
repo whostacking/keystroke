@@ -13,6 +13,7 @@ Removed, Fixed. Every pull request that changes `src/` adds a line here.
 ### Fixed
 - File results now show the file's own image as a standard `cdx-thumbnail`, whatever search provider found them. Audio files use the volume icon instead.
 - Searching a redirect in a different capitalisation (e.g. "passive block" for "Passive Block") now finds it, even when the search API returns no results for that casing.
+- Search results for redirects to a section (e.g. "Companion Hats" → `Companions#Companion Hats`) now open that section and show `↳ Section name` under the target page.
 
 ## 0.1.0-rc.13 — 2026-11-25
 

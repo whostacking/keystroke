@@ -138,6 +138,25 @@ describe( 'ResultItem', () => {
 		expect( metadata.element.nextElementSibling ).toBe( overlay.element );
 	} );
 
+	it( 'shows the section under the title and drops the redundant redirect chip', () => {
+		const wrapper = mount( ResultItem, { props: {
+			id: 'x-0',
+			item: item( {
+				label: 'Companions',
+				url: '/wiki/Companions#Companion_Hats',
+				redirectFrom: 'Companion Hats',
+				redirectSection: 'Companion Hats',
+				actions: []
+			} )
+		} } );
+		const section = wrapper.find( '.tacp-item__section' );
+		expect( section.exists() ).toBe( true );
+		expect( section.text() ).toBe( '↳ Companion Hats' );
+		expect( section.element.previousElementSibling.className ).toBe( 'tacp-item__title' );
+		expect( wrapper.find( '.tacp-item__metadata' ).exists() ).toBe( false );
+		expect( wrapper.find( '.tacp-item' ).attributes( 'href' ) ).toContain( '/wiki/Companions#Companion_Hats' );
+	} );
+
 	it( 'shows the file image in the icon slot when iconUrl is set', () => {
 		const wrapper = render( { iconUrl: '/img/apple.jpg' } );
 		const img = wrapper.find( '.tacp-item__icon img' );

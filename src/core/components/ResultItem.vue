@@ -45,6 +45,7 @@
 					</template></template></span>
 				<span v-if="item.badge" class="tacp-item__badge">{{ item.badge }}</span>
 			</span>
+			<span v-if="item.redirectSection" class="tacp-item__section">{{ sectionText }}</span>
 			<span v-if="item.description" class="tacp-item__description"><template
 				v-for="( part, i ) in descriptionParts"
 				:key="i"><b v-if="part.match">
@@ -53,8 +54,10 @@
 					{{ part.text }}
 				</template></template></span>
 		</span>
+		<!-- The section subtitle already says where the redirect goes, so the
+			source chip would just repeat it. Keep redirectFrom for matching. -->
 		<span
-			v-if="item.redirectFrom"
+			v-if="item.redirectFrom && !item.redirectSection"
 			class="tacp-item__metadata"
 			:title="redirectText"
 		>
@@ -221,7 +224,8 @@ export default defineComponent( {
 			} ),
 			parts: computed( () => highlight( props.item.label, props.query ) ),
 			descriptionParts: computed( () => highlightWords( props.item.description || '', props.query ) ),
-			redirectText: computed( () => msg( 'tacp-redirected-from', props.item.redirectFrom ) )
+			redirectText: computed( () => msg( 'tacp-redirected-from', props.item.redirectFrom ) ),
+			sectionText: computed( () => msg( 'tacp-result-section', props.item.redirectSection ) )
 		};
 	}
 } );

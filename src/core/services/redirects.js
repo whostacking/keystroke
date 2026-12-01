@@ -1,6 +1,6 @@
 import { apiGet, isAbort } from './api.js';
 
-// Typed title (lower case) → { from, to } or null, for the session
+// Typed title (lower case) → { from, to, fragment } or null, for the session
 const cache = new Map();
 
 function same( a, b ) {
@@ -17,7 +17,7 @@ function same( a, b ) {
  *
  * @param {string} text
  * @param {AbortSignal} signal
- * @return {Promise<{from: string, to: string}|null>}
+ * @return {Promise<{from: string, to: string, fragment: string}|null>}
  */
 export function redirectFor( text, signal ) {
 	const q = text.trim();
@@ -53,7 +53,14 @@ export function redirectFor( text, signal ) {
 		}
 		return apiGet( { action: 'query', titles: from, redirects: 1 }, signal ).then( ( data2 ) => {
 			const redirects = ( data2.query || {} ).redirects || [];
-			const found = { from, to: redirects.length ? redirects[ 0 ].to : from };
+			const target = redirects[ 0 ];
+			// A redirect to a section ([[Page#Section]]) reports the section in
+			// tofragment, separately from the page title in to.
+			const found = {
+				from,
+				to: target ? target.to : from,
+				fragment: ( target && target.tofragment ) || ''
+			};
 			cache.set( key, found );
 			return found;
 		} );
