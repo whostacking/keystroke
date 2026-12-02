@@ -256,4 +256,29 @@ describe( 'App', () => {
 		expect( document.querySelector( '.tacp-state__title' ).textContent.trim() ).toBe( 'Nothing here' );
 		expect( document.querySelector( '.tacp-state__description' ).textContent ).not.toContain( '""' );
 	} );
+
+	it( 'navigates to the edit page when a result action is clicked', async () => {
+		const registry = createRegistry( [] );
+		registry.register( defineMode( {
+			id: 'mygadget-page', trigger: '/page', label: 'Page', description: 'Page',
+			getResults: () => [ { items: [ {
+				id: 'page:Apple', label: 'Apple', url: '/wiki/Apple',
+				actions: [ { id: 'edit', label: 'Edit', icon: 'edit', url: '/wiki/Apple?action=edit' } ]
+			} ] } ]
+		} ) );
+		wrapper = mount( App, { props: { registry }, attachTo: document.body } );
+		await openWith( '/page ' );
+		const action = document.querySelector( '.tacp-item__action' );
+		expect( action.getAttribute( 'title' ) ).toBe( 'Edit' );
+		const assign = vi.fn();
+		vi.stubGlobal( 'location', { assign, href: 'http://localhost:3000/' } );
+		const event = new MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		action.dispatchEvent( event );
+		await nextTick();
+		// The click cancels the default action and runs the action instead, so
+		// it goes to the action's URL (…?action=edit), not the row's plain link
+		expect( event.defaultPrevented ).toBe( true );
+		expect( assign ).toHaveBeenCalledTimes( 1 );
+		expect( assign ).toHaveBeenCalledWith( 'http://localhost:3000/wiki/Apple?action=edit' );
+	} );
 } );

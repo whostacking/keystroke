@@ -138,6 +138,28 @@ describe( 'ResultItem', () => {
 		expect( metadata.element.nextElementSibling ).toBe( overlay.element );
 	} );
 
+	it( 'cancels the default action when a secondary action is clicked', async () => {
+		const wrapper = mount( ResultItem, { props: {
+			id: 'x-0',
+			item: item( {
+				redirectFrom: 'C$',
+				actions: [
+					{ id: 'edit', label: 'Edit', icon: icons.edit, url: '/wiki/X?action=edit' }
+				]
+			} )
+		} } );
+		const action = wrapper.find( '.tacp-item__action' );
+		expect( action.attributes( 'title' ) ).toBe( 'Edit' );
+		const event = new MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		// The row is a real link, so the click must not also run the link's
+		// default action: only the action's own navigation may happen
+		action.element.dispatchEvent( event );
+		await nextTick();
+		expect( event.defaultPrevented ).toBe( true );
+		expect( wrapper.emitted( 'action' ) ).toHaveLength( 1 );
+		expect( wrapper.emitted( 'action' )[ 0 ][ 0 ].id ).toBe( 'edit' );
+	} );
+
 	it( 'shows the section under the title and drops the redundant redirect chip', () => {
 		const wrapper = mount( ResultItem, { props: {
 			id: 'x-0',

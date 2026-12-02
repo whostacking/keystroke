@@ -80,7 +80,7 @@
 					:class="{ 'tacp-item__action--active': active && activeAction === i }"
 					:title="action.label"
 					aria-hidden="true"
-					@click.stop="$emit( 'action', action )"
+					@click.stop.prevent="$emit( 'action', action )"
 				>
 					<cdx-icon :icon="action.icon" size="small"></cdx-icon>
 				</span>
